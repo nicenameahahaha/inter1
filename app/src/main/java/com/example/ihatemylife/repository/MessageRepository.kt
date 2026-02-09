@@ -28,7 +28,10 @@ class MessageRepository(context: Context) {
     private val userDao: UserDao = AppDatabase.getDatabase(context).userDao()
     private val localChatMessageDao: LocalChatMessageDao = AppDatabase.getDatabase(context).localChatMessageDao()
     
-    private val dateFormat = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSSSSS", Locale.US).apply {
+    private val dateFormatWithMicros = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSSSSS", Locale.US).apply {
+        timeZone = TimeZone.getTimeZone("UTC")
+    }
+    private val dateFormatNoMicros = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss", Locale.US).apply {
         timeZone = TimeZone.getTimeZone("UTC")
     }
     
@@ -89,11 +92,17 @@ class MessageRepository(context: Context) {
     }
     
     /**
-     * Parse ISO datetime string to epoch milliseconds
+     * Parse ISO datetime string from backend to epoch milliseconds.
+     * Handles with/without microseconds and optional timezone (Z, +00:00).
      */
     private fun parseTimestamp(timestamp: String): Long {
+        val normalized = timestamp
+            .replace("Z", "")
+            .replace(Regex("[+-]\\d{2}:?\\d{2}$"), "")
+            .trim()
         return try {
-            dateFormat.parse(timestamp)?.time ?: System.currentTimeMillis()
+            (dateFormatWithMicros.parse(normalized) ?: dateFormatNoMicros.parse(normalized))?.time
+                ?: System.currentTimeMillis()
         } catch (e: Exception) {
             System.currentTimeMillis()
         }

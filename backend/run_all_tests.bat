@@ -1,5 +1,0 @@
-@echo off
-chcp 65001 >nul
-cd /d "%~dp0"
-python -m pytest tests/ -v --tb=short
-pause

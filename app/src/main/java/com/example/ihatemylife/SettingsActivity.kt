@@ -30,7 +30,10 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import kotlinx.coroutines.launch
 import android.widget.Toast
 import androidx.compose.ui.Alignment
@@ -76,6 +79,7 @@ fun SettingsScreen(viewModel: SettingsViewModel) {
     val activity = context as? ComponentActivity
     val scope = rememberCoroutineScope()
     val isDarkTheme by viewModel.isDarkTheme.collectAsState()
+    var baseUrl by remember { mutableStateOf(viewModel.getBaseUrl()) }
 
     Scaffold(
         topBar = {
@@ -100,6 +104,38 @@ fun SettingsScreen(viewModel: SettingsViewModel) {
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
+            // Backend (Railway / local)
+            SettingsSection(title = "Backend") {
+                Text(
+                    text = "Server URL",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Medium
+                )
+                Text(
+                    text = "Backend address: Railway (https://your-app.railway.app) or local (http://10.0.2.2:8000 for emulator)",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
+                )
+                androidx.compose.material3.OutlinedTextField(
+                    value = baseUrl,
+                    onValueChange = { baseUrl = it },
+                    modifier = Modifier.fillMaxWidth(),
+                    singleLine = true,
+                    placeholder = { Text("http://127.0.0.1:8000") }
+                )
+                Button(
+                    onClick = {
+                        val u = baseUrl.trim()
+                        if (u.isNotEmpty()) {
+                            viewModel.setBaseUrl(u)
+                            Toast.makeText(context, "URL saved", Toast.LENGTH_SHORT).show()
+                        }
+                    }
+                ) {
+                    Text("Save URL")
+                }
+            }
+
             // Appearance Section
             SettingsSection(title = "Appearance") {
                 SettingItem(

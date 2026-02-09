@@ -3,14 +3,14 @@ package com.example.ihatemylife.api
 import android.content.Context
 
 /**
- * API configuration - base URL for the backend (Interferention back4).
- * Default: http://127.0.0.1:8000 (FastAPI: users, messages, webhook/telegram).
+ * API configuration - base URL for the backend (Interferention).
+ * Default: localhost. Для Railway укажите URL в Настройках или замените DEFAULT_BASE_URL ниже.
  * Backend: POST /users/, PATCH /users/{username}/telegram; messages (send, sent, received, all, conversation, read, delivered).
- * No contacts API; contacts are stored locally only.
  */
 object ApiConfig {
     private const val PREFS_NAME = "api_config"
     private const val KEY_BASE_URL = "base_url"
+    /** Локальная разработка. Для продакшена (Railway) укажите URL в Настройках или сюда, например: "https://your-app.railway.app" */
     private const val DEFAULT_BASE_URL = "http://127.0.0.1:8000"
     private const val KEY_TELEGRAM_BOT_USERNAME = "telegram_bot_username"
     private const val DEFAULT_TELEGRAM_BOT_USERNAME = "Message_first_bot"
